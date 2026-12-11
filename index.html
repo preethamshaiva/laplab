@@ -4,7 +4,7 @@
 <title>Laptop Lab: 3D laptop customizer and hardware simulator</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#101217;--p:rgba(26,30,39,.68);--ln:rgba(255,255,255,.1);--tx:#e8ebf0;--mu:#8f98a8;--bl:#4da3ff;--ok:#5fd39a;--wr:#ffb454;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--bg:#101217;--p:rgba(26,30,39,.72);--ln:rgba(255,255,255,.11);--tx:#e8ebf0;--mu:#8f98a8;--bl:#4da3ff;--ok:#5fd39a;--wr:#ffb454;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*:before,*:after{box-sizing:inherit}
 html{scroll-behavior:smooth;scroll-padding-top:64px;height:100%}
 body{margin:0;background:radial-gradient(ellipse at 70% -10%,#1b2434,#101217 60%);color:var(--tx);font:400 15px/1.55 Archivo,system-ui,sans-serif}
@@ -20,9 +20,9 @@ p{margin:0 0 12px}.mu{color:var(--mu)}
 .cta button{padding:12px 22px;font-size:16px}
 .hv,.stage{position:relative;overflow:hidden;border-radius:18px}
 .hv{height:min(62vh,540px)}
-.hero-laptop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;transition:opacity .3s ease}.hv canvas{position:relative;z-index:1}.hv .ld{z-index:3}
+.hero-laptop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;transition:opacity .35s ease;pointer-events:none}.hv canvas{position:relative;z-index:1}.hv .ld{z-index:3}
 canvas{display:block;width:100%;height:100%}
-.stage canvas{touch-action:none;cursor:grab}
+.stage canvas{position:relative;z-index:2;touch-action:none;cursor:grab}
 button{font:inherit;color:var(--tx);background:rgba(255,255,255,.07);border:1px solid var(--ln);border-radius:10px;padding:8px 14px;cursor:pointer;transition:background .15s,border-color .15s}
 button:hover:not(:disabled){background:rgba(77,163,255,.16);border-color:var(--bl)}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -31,9 +31,11 @@ button.pri:hover:not(:disabled){background:#78bbff}
 button[aria-pressed=true]{background:rgba(77,163,255,.24);border-color:var(--bl)}
 :focus-visible{outline:2px solid var(--bl);outline-offset:2px}
 .wrap{padding:4vw 5vw 1vw}
-.studio{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;margin-top:16px}
-.stage{height:640px;background:radial-gradient(ellipse at 50% 40%,#1c2230,#0d0f14 72%);border:1px solid var(--ln)}
-.studio-visual{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;filter:contrast(1.03) saturate(1.03);transition:opacity .28s}.studio-visual.live{opacity:0}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;margin-top:16px;align-items:start}
+.stage{height:600px;position:sticky;top:76px;background:radial-gradient(ellipse at 50% 40%,#1c2230,#0d0f14 72%);border:1px solid var(--ln)}
+.studio-tray{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:16px;margin-top:14px;align-items:stretch}
+.studio-tray .glass,aside .glass:last-child{margin-bottom:0}
+.studio-visual{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;filter:contrast(1.03) saturate(1.03);transition:opacity .35s}.studio-visual.live{opacity:0}
 .webgl-ready .hero-laptop,.webgl-ready .studio-visual{opacity:0}
 .tb{position:absolute;left:12px;right:12px;top:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--p);backdrop-filter:blur(14px);border:1px solid var(--ln);border-radius:14px;align-items:center}
 .tb button{padding:6px 10px;font-size:13px}
@@ -41,15 +43,17 @@ button[aria-pressed=true]{background:rgba(77,163,255,.24);border-color:var(--bl)
 .tb label{font-size:13px;color:var(--mu);display:flex;align-items:center;gap:6px}
 .tb input{accent-color:var(--bl);width:90px}
 .glass{background:var(--p);backdrop-filter:blur(14px);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:12px}
-.ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);background:rgba(13,15,20,.7);transition:opacity .4s}
-.ld.off{opacity:0;pointer-events:none}.ld.err{color:var(--wr);padding:24px;text-align:center}
+.ld{position:absolute;inset:0;z-index:4;display:grid;place-items:center;color:var(--mu);background:rgba(13,15,20,.7);transition:opacity .4s}
+.ld.off{opacity:0;pointer-events:none}.ld.err{color:var(--wr);padding:24px;text-align:center;background:rgba(13,15,20,.88)}
 .tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid;margin-bottom:8px}
 .tag.rem{color:var(--ok)}.tag.sol{color:var(--wr)}.tag.fix{color:var(--mu)}
 .spec{font-weight:600;font-size:16px}
 .opts button{display:block;width:100%;text-align:left;margin:6px 0}
-.opts select{width:100%;padding:9px 10px;color:var(--tx);background:#1c222d;border:1px solid var(--ln);border-radius:8px;font:inherit;margin:5px 0 12px}.photo-readout{position:absolute;right:16px;bottom:16px;z-index:4;max-width:290px;padding:10px 13px;border:1px solid rgba(98,185,255,.6);border-radius:8px;background:rgba(5,12,20,.76);color:#dbeeff;font-size:12px;box-shadow:0 0 28px rgba(53,150,255,.18)}.photo-readout b{display:block;font-size:13px;color:#72baff}
+.opts select{width:100%;padding:9px 10px;color:var(--tx);background:#1c222d;border:1px solid var(--ln);border-radius:8px;font:inherit;margin:5px 0 12px}
+.photo-readout{position:absolute;right:16px;bottom:16px;z-index:4;max-width:300px;padding:10px 13px;border:1px solid rgba(98,185,255,.55);border-radius:10px;background:rgba(5,12,20,.78);backdrop-filter:blur(10px);color:#dbeeff;font-size:12px;box-shadow:0 0 28px rgba(53,150,255,.18);pointer-events:none}.photo-readout b{display:block;font-size:12px;letter-spacing:.03em;color:#72baff;margin-bottom:2px}
+.part-pill{position:absolute;left:16px;bottom:16px;z-index:4;padding:8px 12px;border:1px solid var(--ln);border-radius:10px;background:rgba(13,16,22,.78);backdrop-filter:blur(10px);color:var(--mu);font-size:12px;pointer-events:none;transition:border-color .15s,color .15s}.part-pill.on{border-color:rgba(77,163,255,.65);color:var(--tx)}
 .opts small,.plist small{display:block;color:var(--wr);font-size:12px;font-weight:400}
-.plist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.plist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .plist button{text-align:left;padding:7px 10px;font-size:13px}
 .plist small{color:var(--mu)}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}dt{color:var(--mu)}dd{margin:0}
@@ -62,7 +66,8 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:1
 .exchange-state{margin:12px 0;padding:9px 11px;border-left:3px solid var(--bl);border-radius:6px;background:rgba(77,163,255,.1);font-size:13px}
 .notice{position:fixed;right:18px;bottom:18px;z-index:40;max-width:min(380px,calc(100vw - 36px));padding:11px 14px;border:1px solid rgba(95,211,154,.55);border-radius:10px;background:rgba(13,25,20,.96);color:#dff8ea;box-shadow:0 12px 30px rgba(0,0,0,.28);transform:translateY(16px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.notice.on{opacity:1;transform:none}
 footer{padding:4vw 5vw;color:var(--mu);font-size:13px}
-@media(max-width:900px){.hero,.studio{grid-template-columns:1fr}.stage{height:500px}nav a{margin-left:14px}}
+@media(max-width:1100px){.studio-tray{grid-template-columns:1fr}.plist{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(max-width:900px){.hero,.studio{grid-template-columns:1fr}.stage{position:static;height:500px}nav a{margin-left:14px}.part-pill{display:none}.plist{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header><span class="logo">Laptop Lab</span><nav><a href="#studio">Studio</a><a href="#compare">Compare</a><a href="#builds">Builds</a></nav></header>
@@ -78,18 +83,20 @@ footer{padding:4vw 5vw;color:var(--mu);font-size:13px}
  <h2>3D laptop studio</h2>
  <p class="mu">Drag to rotate, scroll to zoom, click a part to inspect it. Switch to the internal view to reach the hardware under the keyboard.</p>
  <div class="studio">
-  <div class="stage"><canvas id="sc" aria-label="Interactive 3D laptop"></canvas><img id="studioVisual" class="studio-visual" src="assets/laptop-internals-v1.png" alt="Photorealistic laptop hardware view"><div class="photo-readout" id="liveTag"><b>LIVE PLATFORM</b>Intel Core i5-13500H · RTX 4050 · DDR5</div><div class="ld" id="sl">Loading 3D engine…</div>
+  <div class="stage"><canvas id="sc" aria-label="Interactive 3D laptop"></canvas><img id="studioVisual" class="studio-visual" src="assets/laptop-internals-v1.png" alt="Photorealistic laptop hardware view"><div class="part-pill" id="hoverTag">Click any 3D part to inspect</div><div class="photo-readout" id="liveTag"><b>LIVE PLATFORM</b>Intel Core i5-13500H · RTX 4050 · DDR5</div><div class="ld" id="sl">Loading 3D engine…</div>
    <div class="tb">
     <button id="tLid">Close lid</button><label>Lid <input id="lid" type="range" min="0" max="110" value="105" aria-label="Lid angle"></label><i></i>
-    <button id="tView" aria-pressed="false">Internal view</button><button id="tExp" aria-pressed="false">Exploded view</button><i></i>
+    <button id="tView" aria-pressed="true">Exterior view</button><button id="tExp" aria-pressed="false">Exploded view</button><i></i>
     <button data-v="f">Front</button><button data-v="t">Top</button><button data-v="s">Side</button><button data-v="r">Rear</button><button data-v="x">Reset</button><i></i>
     <button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button>
    </div></div>
   <aside><div class="glass" id="panel"></div>
    <div class="glass"><h3>Your build</h3><dl id="cfgbox"></dl><p class="mu" style="margin:12px 0 0;font-size:12px">Compatibility rules here are simplified for the simulation.</p>
-    <div class="row"><button class="pri" id="bSave">Save build</button><button id="bReset">Reset build</button></div></div>
-   <div class="glass"><h3>Platform configuration</h3><p class="mu" style="font-size:13px">Changing a processor represents a compatible motherboard platform change. In the real teardown it remains under the heat spreader and is not user-removable.</p><div class="opts" id="platform"></div></div>
-   <div class="glass"><h3>Parts</h3><div class="plist" id="plist"></div></div></aside>
+    <div class="row"><button class="pri" id="bSave">Save build</button><button id="bReset">Reset build</button></div></div></aside>
+ </div>
+ <div class="studio-tray">
+  <div class="glass"><h3>Platform configuration</h3><p class="mu" style="font-size:13px">Changing a processor represents a compatible motherboard platform change. In the real teardown it remains under the heat spreader and is not user-removable.</p><div class="opts" id="platform"></div></div>
+  <div class="glass"><h3>Parts</h3><div class="plist" id="plist"></div></div>
  </div>
 </section>
 
@@ -144,7 +151,7 @@ function block(k,v){
 const I={
  chassis:['Chassis','fix','Aluminium base, side walls and hinge mounts. It decides which parts physically fit.',()=>'2 SODIMM slots · 1 M.2 SSD slot · 1 × 2.5″ bay'],
  display:['Display panel and lid','fix','The panel is a build option. Swapping it needs a matching eDP connector, so it is a service repair.',()=>cfg.disp],
- keyboard:['Keyboard and palm rest','fix','Riveted to the top case on most laptops. Replacing it is a technician job.',()=>'Chiclet keyboard'],
+ keyboard:['Keyboard and palm rest','fix','Riveted to the top case on most laptops. Replacing it is a technician job.',()=>'Backlit chiclet + numpad'],
  trackpad:['Trackpad','fix','Ribbon-connected under the palm rest.',()=>'Glass precision trackpad'],
  mobo:['Motherboard','fix','Carries the soldered CPU and GPU and every slot. Replacing it replaces the laptop.',()=>'DDR5 SODIMM × 2 · M.2 NVMe × 1 · M.2 Wi-Fi × 1'],
  cpu:['CPU','sol','Soldered (BGA) to the motherboard. It can’t be removed or upgraded, so choose it in the builder before you buy.',()=>cfg.cpu],
@@ -161,63 +168,441 @@ const I={
 const ORDER=['display','keyboard','trackpad','chassis','mobo','cpu','gpu','ram','ssd','hdd','battery','wifi','fan','heatpipes','speakers','ports'];
 const KIND={rem:'Removable and upgradeable',sol:'Soldered, not upgradeable',fix:'Fixed assembly'};
 
-function screenTex(){
- const c=document.createElement('canvas');c.width=640;c.height=400;const x=c.getContext('2d');
- const g=x.createLinearGradient(0,0,640,400);g.addColorStop(0,'#0b1a30');g.addColorStop(1,'#16365f');x.fillStyle=g;x.fillRect(0,0,640,400);
- const r=x.createRadialGradient(480,120,10,480,120,260);r.addColorStop(0,'rgba(77,163,255,.55)');r.addColorStop(1,'rgba(77,163,255,0)');x.fillStyle=r;x.fillRect(0,0,640,400);
- x.fillStyle='#e8ebf0';x.font='800 44px Archivo,system-ui,sans-serif';x.fillText('Laptop Lab',48,330);
- x.fillStyle='#8fb7e8';x.font='400 20px Archivo,system-ui,sans-serif';x.fillText('Simulated display',50,362);
- return new THREE.CanvasTexture(c)}
+function makeCanvas(w,h,draw){
+ const c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d');draw(x,w,h);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+
+function drawBrushedMetal(x,w,h,base,grain){
+ x.fillStyle=base;x.fillRect(0,0,w,h);
+ for(let y=0;y<h;y+=2){
+  x.fillStyle=y%4===0?grain:'rgba(0,0,0,.07)';
+  x.fillRect(0,y,w,1)}
+ const g=x.createLinearGradient(0,0,w,h);
+ g.addColorStop(0,'rgba(255,255,255,.06)');g.addColorStop(.5,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(255,255,255,.04)');
+ x.fillStyle=g;x.fillRect(0,0,w,h)}
+
+function screenTex(dispLabel){
+ return makeCanvas(1024,640,(x,w,h)=>{
+  const g=x.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,'#040812');g.addColorStop(.55,'#091a36');g.addColorStop(1,'#040b18');
+  x.fillStyle=g;x.fillRect(0,0,w,h);
+  const r=x.createRadialGradient(w*.74,h*.42,10,w*.74,h*.42,360);
+  r.addColorStop(0,'rgba(56,158,255,.45)');r.addColorStop(1,'rgba(56,158,255,0)');
+  x.fillStyle=r;x.fillRect(0,0,w,h);
+  // Flowing dot-wave mesh matching the exterior Laptop Lab visual
+  for(let row=0;row<18;row++){
+   x.beginPath();
+   for(let px=0;px<=w;px+=16){
+    const u=px/w,py=h*.62+Math.sin(u*5.2+row*.26)*72+Math.cos(u*2.8-row*.18)*42+(row-9)*12;
+    if(px===0)x.moveTo(px,py);else x.lineTo(px,py)}
+   x.strokeStyle=`rgba(72,174,255,${0.08+0.18*Math.sin(row/17*Math.PI)})`;
+   x.lineWidth=1.4;x.stroke()}
+  for(let row=0;row<18;row+=2)for(let px=16;px<w;px+=26){
+   const u=px/w,py=h*.62+Math.sin(u*5.2+row*.26)*72+Math.cos(u*2.8-row*.18)*42+(row-9)*12;
+   x.fillStyle='rgba(145,212,255,.42)';x.fillRect(px,py,2,2)}
+  x.fillStyle='#f1f6ff';x.font='600 38px Archivo,system-ui,sans-serif';
+  x.textAlign='center';x.fillText('L A P T O P   L A B',w/2,h*.48);
+  x.textAlign='right';x.fillStyle='rgba(162,205,255,.78)';x.font='600 18px Archivo,system-ui,sans-serif';
+  x.fillText(dispLabel||'QHD 165 Hz',w-34,h-28)})}
+
+// Motherboard texture inspired by real 15.6" blue PCB layout (assets/laptop-internals-v1.png)
+function moboTex(){
+ return makeCanvas(1024,768,(x,w,h)=>{
+  x.fillStyle='#0c4a82';x.fillRect(0,0,w,h);
+  // Subtle copper trace lines under solder mask
+  x.strokeStyle='#1562a6';x.lineWidth=2;
+  for(let i=0;i<60;i++){
+   const sx=(i*37)%w,sy=(i*53)%h;
+   x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+80,sy);x.lineTo(sx+110,sy+30);x.stroke()}
+  // Gold screw mounting pads
+  [[48,48],[48,720],[520,48],[970,48],[970,220],[48,420],[480,690]].forEach(([px,py])=>{
+   x.fillStyle='#d9b44a';x.beginPath();x.arc(px,py,11,0,Math.PI*2);x.fill();
+   x.fillStyle='#10141c';x.beginPath();x.arc(px,py,5,0,Math.PI*2);x.fill()});
+  // White silkscreen markings & component outlines
+  x.strokeStyle='rgba(235,244,255,.45)';x.lineWidth=1.5;
+  x.strokeRect(110,480,290,105);x.strokeRect(110,600,290,120);
+  x.strokeRect(42,320,84,110);
+  x.fillStyle='rgba(235,244,255,.82)';x.font='600 15px monospace';
+  x.fillText('LA-K981P REV 1.0',450,730);
+  x.fillText('JSSD1 M.2 NVMe',120,472);
+  x.fillText('JDIMM1 / JDIMM2 DDR5',120,594);
+  x.fillText('JWLAN1',48,312);
+  x.fillText('JBAT1',520,545);
+  // Small SMD pad arrays
+  x.fillStyle='#b8c4d4';
+  for(let k=0;k<48;k++){
+   const rx=180+(k%12)*22,ry=150+Math.floor(k/12)*24;
+   x.fillRect(rx,ry,8,4);x.fillStyle='#4a3b2a';x.fillRect(rx+2,ry,4,4);x.fillStyle='#b8c4d4'}})}
+
+function ramTex(gbPerStick){
+ return makeCanvas(512,192,(x,w,h)=>{
+  x.fillStyle='#13693b';x.fillRect(0,0,w,h);
+  x.strokeStyle='#1f8c52';x.lineWidth=2;x.strokeRect(6,6,w-12,h-12);
+  // Gold SODIMM edge connector pins along bottom
+  for(let px=18;px<w-18;px+=7){
+   if(px>w*.44&&px<w*.48)continue;
+   x.fillStyle='#e2b94b';x.fillRect(px,h-22,4,22)}
+  // 4 black DRAM chips visible on top face
+  x.fillStyle='#16191f';
+  [36,148,266,378].forEach(bx=>x.fillRect(bx,22,92,82));
+  // White spec sticker
+  x.fillStyle='#eef2f7';x.fillRect(72,42,368,86);
+  x.fillStyle='#11161f';x.font='700 22px Archivo,sans-serif';
+  x.fillText(`DDR5 SODIMM ${gbPerStick}GB 5200MHz`,88,74);
+  x.font='500 16px monospace';x.fillStyle='#414c5e';
+  x.fillText(`P/N: MSD${gbPerStick}G5200S  1.1V CL42`,88,104);
+  x.fillStyle='#16191f';x.fillRect(402,52,28,28);
+  x.fillStyle='#eef2f7';x.fillRect(408,58,6,6);x.fillRect(418,68,6,6)})}
+
+function ssdTex(gb){
+ return makeCanvas(512,160,(x,w,h)=>{
+  x.fillStyle='#141820';x.fillRect(0,0,w,h);
+  // Gold M-key fingers on left
+  for(let py=18;py<h-18;py+=7){
+   if(py>h*.62&&py<h*.72)continue;
+   x.fillStyle='#e2b94b';x.fillRect(0,py,24,4)}
+  // Controller + NAND chips
+  x.fillStyle='#242a34';x.fillRect(58,28,72,104);x.fillRect(156,22,126,116);x.fillRect(306,22,126,116);
+  // Label
+  x.fillStyle='#f4f6fa';x.fillRect(92,26,336,108);
+  x.fillStyle='#15243b';x.fillRect(92,26,336,22);
+  x.fillStyle='#ffffff';x.font='700 13px Archivo,sans-serif';
+  x.fillText('LAPTOP LAB · PCIe Gen4 x4',104,42);
+  x.fillStyle='#11161f';x.font='700 24px Archivo,sans-serif';
+  x.fillText(`M.2 2280 NVMe SSD ${GB(gb)}`,104,80);
+  x.font='500 15px monospace';x.fillStyle='#4b5565';
+  x.fillText(`P/N: NV${gb}-2280  S/N: 24NV10098`,104,110)})}
+
+function hddTex(gb){
+ return makeCanvas(384,512,(x,w,h)=>{
+  x.fillStyle='#176c3f';x.fillRect(0,0,w,h);
+  // PCB copper traces
+  x.strokeStyle='#228b54';x.lineWidth=2;
+  for(let i=0;i<24;i++){x.beginPath();x.moveTo(20,40+i*18);x.lineTo(w-20,60+i*16);x.stroke()}
+  // Metal motor hub + chassis cutout matching real 2.5" underside
+  x.fillStyle='#cfd5de';
+  x.beginPath();x.arc(w*.56,h*.54,84,0,Math.PI*2);x.fill();
+  x.fillStyle='#8c94a0';x.beginPath();x.arc(w*.56,h*.54,32,0,Math.PI*2);x.fill();
+  x.fillStyle='#1c2026';x.fillRect(w*.5-34,h*.14,148,118);
+  // Spec label
+  x.fillStyle='#f0f3f7';x.fillRect(28,32,208,136);
+  x.fillStyle='#11161f';x.font='700 22px Archivo,sans-serif';
+  x.fillText('2.5″ SATA HDD',42,66);
+  x.font='700 26px Archivo,sans-serif';x.fillText(gb?GB(gb):'EMPTY BAY',42,102);
+  x.font='500 15px monospace';x.fillStyle='#465264';
+  x.fillText('5400 RPM · 6 Gb/s',42,134);
+  // Gold SATA pins at bottom
+  for(let px=46;px<196;px+=8){x.fillStyle='#e2b94b';x.fillRect(px,h-22,4,22)}}) }
+
+function batTex(wh){
+ return makeCanvas(768,384,(x,w,h)=>{
+  x.fillStyle='#1a1d23';x.fillRect(0,0,w,h);
+  x.strokeStyle='#2d333d';x.lineWidth=3;x.strokeRect(8,8,w-16,h-16);
+  x.fillStyle='rgba(255,255,255,.03)';
+  x.fillRect(24,24,w*.46,h-48);x.fillRect(w*.51,24,w*.45,h-48);
+  x.fillStyle='#e6ebf2';x.font='700 22px Archivo,sans-serif';
+  x.fillText('Rechargeable Lithium-ion Battery Pack',38,76);
+  x.font='600 20px monospace';x.fillStyle='#b8c4d4';
+  const mah=Math.round(wh/15.4*1000);
+  x.fillText(`Model: LBP15-${wh}   Rating: 15.4V ⎓ ${mah}mAh / ${wh}Wh`,38,112);
+  x.font='400 14px Archivo,sans-serif';x.fillStyle='#8d97a7';
+  x.fillText('CAUTION: Do not disassemble, crush, puncture, or expose above 60°C (140°F).',38,154);
+  x.fillText('Use only with specified Laptop Lab charger. Recycle according to local rules.',38,178);
+  // Regulatory badges
+  x.strokeStyle='#cfd6e0';x.lineWidth=2;
+  x.font='700 24px Archivo,sans-serif';x.fillStyle='#d8dee8';
+  x.fillText('CE   UKCA   Li-ion',38,242);
+  // Barcode
+  x.fillStyle='#eef2f7';x.fillRect(38,278,280,60);
+  x.fillStyle='#111419';
+  for(let bx=50;bx<305;bx+=6){x.fillRect(bx,288,bx%12===0?3:2,32)}
+  x.font='600 12px monospace';x.fillText(`S/N: LBP15-${wh}0426001`,52,332)})}
+
+function wifiTex(label){
+ return makeCanvas(256,256,(x,w,h)=>{
+  x.fillStyle='#156b3d';x.fillRect(0,0,w,h);
+  x.fillStyle='#cfd5de';x.fillRect(28,36,200,150);
+  x.fillStyle='#eef2f7';x.fillRect(42,50,172,122);
+  x.fillStyle='#11161f';x.font='700 20px Archivo,sans-serif';
+  x.fillText(label.split(' ').slice(0,2).join(' '),54,88);
+  x.font='600 18px monospace';x.fillStyle='#2c4c7e';
+  x.fillText(label.split(' ').slice(2).join(' '),54,118);
+  x.font='500 13px monospace';x.fillStyle='#525c6e';
+  x.fillText('M.2 2230 · 2.4/5/6GHz',54,148);
+  for(let px=32;px<w-32;px+=8){x.fillStyle='#e2b94b';x.fillRect(px,h-22,4,22)}}) }
+
+function keycapTex(label){
+ return makeCanvas(128,128,(x,w,h)=>{
+  x.fillStyle='#171a21';x.fillRect(0,0,w,h);
+  x.strokeStyle='rgba(77,163,255,.35)';x.lineWidth=4;x.strokeRect(4,4,w-8,h-8);
+  if(label){
+   x.fillStyle='#d9e6f7';x.font='600 44px Archivo,sans-serif';
+   x.textAlign='center';x.textBaseline='middle';x.fillText(label,w/2,h/2)}})}
 
 function build(){
  const root=new THREE.Group(),C={},rot=[],V=(x,y,z)=>new THREE.Vector3(x,y,z);
- const M=(c,m,r)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
- const si=M(0xc3c8d0,.45,.42),dk=M(0x1c1f26,.4,.55),pcb=M(0x0e4a36,.2,.6),cu=M(0xc9793a,.9,.28),bk=M(0x08090b,.3,.7),gd=M(0xd8b04a,.9,.3),gr=M(0x8a909b,.8,.35),bl=M(0x1a4d8c,.3,.5),bt=M(0x2a3547,.4,.55),kk=M(0x15171c,.2,.6),rm=M(0x1f5f3f,.2,.6),wf=M(0x6b2a4f,.2,.6);
+ const M=(c,m,r,map)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,map:map||null});
+ const alumDarkTex=makeCanvas(512,512,(x,w,h)=>drawBrushedMetal(x,w,h,'#343a46','rgba(255,255,255,.045)'));
+ const alumInnerTex=makeCanvas(512,512,(x,w,h)=>drawBrushedMetal(x,w,h,'#6d7480','rgba(255,255,255,.06)'));
+ const si=M(0xffffff,.62,.36,alumDarkTex);
+ const siIn=M(0xffffff,.58,.42,alumInnerTex);
+ const dk=M(0x1a1e26,.35,.55);
+ const bk=M(0x0b0d11,.2,.75);
+ const pcb=M(0xffffff,.18,.52,moboTex());
+ const cu=M(0xc87a42,.88,.26);
+ const cuDark=M(0x3a2d27,.72,.38);
+ const gd=M(0xdcb44c,.88,.28);
+ const gr=M(0x9aa2ae,.78,.32);
+ const ic=M(0x181b22,.22,.42);
+ const die=M(0x2d4a5e,.9,.15);
+ const dkMetal=M(0x2d333e,.65,.34);
+ const glass=M(0x1d222b,.32,.16);
+
  const B=(w,h,d,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return o};
- const Y=(r,h,m,x,y,z,rz)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),m);o.position.set(x,y,z);if(rz)o.rotation.z=rz;return o};
+ const Y=(r,h,m,x,y,z,rz,rx)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),m);o.position.set(x,y,z);if(rz)o.rotation.z=rz;if(rx)o.rotation.x=rx;return o};
  const add=(id,h,ex,kids)=>{const g=new THREE.Group();g.position.copy(h);g.userData={id,home:h.clone(),ex,rem:0,remT:0,removed:false};kids.forEach(k=>g.add(k));root.add(g);C[id]=g;return g};
- add('chassis',V(0,0,0),V(0,0,0),[B(6,.06,4,si,0,-.12,0),B(.06,.28,4,si,-3,0,0),B(.06,.28,4,si,3,0,0),B(6,.28,.06,si,0,0,2),B(6,.28,.06,si,0,0,-2)]);
- add('ports',V(0,0,0),V(0,.7,0),[B(.1,.09,.28,bk,-3.03,0,-1),B(.1,.09,.28,bk,-3.03,0,-.4),B(.1,.09,.28,bk,-3.03,0,.2),B(.1,.07,.4,bk,3.03,0,-.4),B(.1,.09,.28,bk,3.03,0,.3)]);
- add('mobo',V(0,-.06,-.5),V(0,.9,0),[B(5.2,.03,2.5,pcb),B(1.3,.05,.3,dk,-1.6,.03,.7)]);
- add('cpu',V(-1,-.02,-1),V(0,1.5,0),[B(.55,.06,.55,gr),B(.3,.01,.3,dk,0,.035,0)]);
- add('gpu',V(.2,-.02,-1),V(0,1.5,0),[B(.8,.06,.8,dk),B(.42,.012,.42,gd,0,.036,0)]);
- add('heatpipes',V(.35,.075,-1),V(0,2.1,0),[Y(.05,3.1,cu,0,0,-.13,Math.PI/2),Y(.05,3.1,cu,0,0,.13,Math.PI/2)]);
- const fr=new THREE.Group();for(let i=0;i<9;i++){const a=i*Math.PI*2/9,m=B(.3,.015,.09,gr,Math.cos(a)*.28,.055,Math.sin(a)*.28);m.rotation.y=-a;fr.add(m)}
- rot.push(fr);add('fan',V(2,0,-1),V(0,1.9,0),[Y(.52,.1,dk,0,0,0),Y(.1,.12,gr,0,.02,0),fr]);
- const st=y=>{const g=new THREE.Group();g.position.y=y;g.add(B(1.2,.025,.28,rm),B(.2,.02,.16,bk,-.35,.02,0),B(.2,.02,.16,bk,0,.02,0),B(.2,.02,.16,bk,.35,.02,0),B(.9,.027,.03,gd,0,0,.14));return g};
- const s2=st(.06),ram=add('ram',V(-1.6,0,.2),V(0,1.3,0),[st(0),s2]);ram.userData.s2=s2;
- add('ssd',V(-.2,-.01,.3),V(0,1.2,0),[B(.9,.022,.26,bl),B(.25,.02,.2,bk,-.12,.02,0),B(.25,.02,.2,bk,.2,.02,0)]);
- add('hdd',V(1.7,0,.35),V(0,.4,0),[B(1.1,.1,.8,gr),B(.9,.005,.5,dk,0,.052,0)]);
- add('battery',V(0,-.03,1.4),V(0,.45,0),[B(3.8,.12,.85,bt),B(1.4,.005,.3,si,0,.063,0)]);
- add('wifi',V(-.5,-.01,-.35),V(0,1.4,0),[B(.4,.02,.34,wf),B(.14,.02,.12,bk,0,.02,0),B(.3,.022,.03,gd,0,0,.17)]);
- add('speakers',V(0,0,0),V(0,.5,0),[Y(.24,.07,dk,-2.5,-.02,1.35),Y(.24,.07,dk,2.5,-.02,1.35),Y(.15,.08,bk,-2.5,-.02,1.35),Y(.15,.08,bk,2.5,-.02,1.35)]);
- const kg=new THREE.BoxGeometry(.33,.05,.3),keys=[];
- for(let r=0;r<5;r++)for(let c=0;c<14;c++){const k=new THREE.Mesh(kg,kk);k.position.set(-2.47+c*.38,.045,-1.35+r*.36);keys.push(k)}
- add('keyboard',V(0,.17,0),V(0,3,0),[B(6,.05,4,si),...keys]);
- add('trackpad',V(0,.2,1.25),V(0,3.4,.4),[B(1.9,.012,1,gr)]);
- const scr=new THREE.Mesh(new THREE.PlaneGeometry(5.6,3.5),new THREE.MeshBasicMaterial({map:screenTex()}));scr.rotation.x=Math.PI/2;scr.position.set(0,-.012,1.95);
- add('display',V(0,.25,-1.97),V(0,1.8,-1),[B(6,.06,3.9,si,0,.03,1.95),scr,Y(.07,4.2,gr,0,.03,0,Math.PI/2)]);
- const internalsTexture=new THREE.TextureLoader().load('assets/laptop-internals-v1.png');
- internalsTexture.encoding=THREE.sRGBEncoding;
- const photo=new THREE.Mesh(new THREE.PlaneGeometry(5.92,3.95),new THREE.MeshBasicMaterial({map:internalsTexture}));
- photo.rotation.x=-Math.PI/2;photo.position.set(0,.012,0);photo.visible=false;root.add(photo);
- return {root,C,rot,photo}}
+
+ // 1. Chassis & internal magnesium frame (36 x 25 x 2 cm scaled to 6.0 x 4.0)
+ const chKids=[
+  B(6,.05,4,siIn,0,-.14,0),
+  B(.07,.28,4,si,-2.97,-.01,0),
+  B(.07,.28,4,si,2.97,-.01,0),
+  B(6,.24,.07,si,0,-.03,1.97),
+  B(6,.28,.08,si,0,-.01,-1.96),
+  // Internal structural rails & empty HDD/battery bay dividers
+  B(.04,.09,1.75,siIn,1.46,-.08,-0.85),
+  B(1.42,.09,.04,siIn,2.15,-.08,0.02),
+  // Empty HDD bay cradle (bottom-right/top-right open floor)
+  B(1.12,.015,1.42,dk,2.15,-.105,-0.78),
+  // Rear exhaust vent louver slats
+  ...Array.from({length:12},(_,i)=>B(.04,.16,.09,bk,-2.2+i*.4,.01,-1.97))
+ ];
+ add('chassis',V(0,0,0),V(0,-.65,0),chKids);
+
+ // 2. Ports (left & right I/O flush with chassis side walls)
+ add('ports',V(0,-.04,0),V(0,.65,0),[
+  B(.08,.075,.24,bk,-2.965,0,-1.15), // DC power
+  B(.08,.065,.30,bk,-2.965,0,-.68),  // HDMI
+  B(.08,.075,.28,bk,-2.965,0,-.22),  // USB-A
+  B(.08,.055,.20,gr,-2.965,0,.22),   // USB-C
+  Y(.042,.08,bk,-2.965,0,.62,Math.PI/2), // 3.5mm audio
+  B(.08,.075,.28,bk,2.965,0,-.95),   // USB-A
+  B(.08,.075,.28,bk,2.965,0,-.48),   // USB-A
+  B(.08,.082,.34,bk,2.965,0,.02)     // RJ45 / SD
+ ]);
+
+ // 3. Blue Motherboard PCB (non-overlapping L-shape, matching assets/laptop-internals-v1.png)
+ add('mobo',V(0,-.09,0),V(0,.45,0),[
+  B(3.00,.03,3.10,pcb,-1.35,0,-.12),
+  B(1.30,.03,1.18,pcb,.80,0,-1.08),
+  // VRM chokes around CPU/GPU
+  ...Array.from({length:5},(_,i)=>B(.14,.045,.14,dk,-1.88,.03,-.58+i*.22)),
+  ...Array.from({length:4},(_,i)=>B(.14,.045,.14,dk,-.95+i*.22,.03,-.64)),
+  // Empty RAM/SSD socket beds & retention clips on PCB
+  B(1.22,.012,.46,dk,-1.65,.02,1.05),
+  B(1.24,.012,.32,dk,-1.65,.02,0.42),
+  // Connectors (SODIMM, M.2, Battery header)
+  B(.12,.045,.48,dk,-2.28,.03,1.05),
+  B(.1,.04,.34,dk,-2.28,.03,.42),
+  B(.32,.04,.1,dk,.22,.03,.24),
+  Y(.16,.02,gr,-.55,.02,.65) // CMOS cell
+ ]);
+
+ // 4. Soldered CPU BGA package (mid-left on PCB)
+ add('cpu',V(-1.35,-.06,-0.15),V(0,1.05,0),[
+  B(.58,.035,.58,M(0x165e44,.2,.5)),
+  B(.32,.018,.22,die,0,.025,0),
+  B(.06,.01,.06,gd,-.21,.022,-.21)
+ ]);
+
+ // 5. Soldered GPU BGA package + 8x GDDR6 VRAM chips
+ const gpuKids=[
+  B(.78,.035,.78,M(0x184852,.2,.5)),
+  B(.38,.018,.38,die,0,.025,0)
+ ];
+ const vramPositions=[[-.28,-.48],[0,-.48],[.28,-.48],[.48,-.22],[.48,.12],[-.48,-.22],[-.48,.12],[0,.48]];
+ vramPositions.forEach(([vx,vz])=>gpuKids.push(B(.14,.025,.16,ic,vx,.015,vz)));
+ const gpu=add('gpu',V(-.42,-.06,-.15),V(0,1.05,0),gpuKids);
+
+ // 6. Copper Heat Pipes & Fin Stacks
+ const hpPipesDual=[
+  B(.62,.025,.62,cu,-.95,.01,.67), // CPU cold plate
+  B(.72,.025,.72,cu,-.02,.01,.67), // GPU cold plate
+  // Routed pipes across rear radiator fins
+  Y(.042,3.4,cuDark,0,.02,-.42,Math.PI/2),
+  Y(.042,3.4,cuDark,0,.02,-.56,Math.PI/2),
+  Y(.036,1.8,cu,-.5,.02,.25,Math.PI/2),
+  Y(.036,1.5,cu,.1,.02,.18,Math.PI/2),
+  // Rear copper/black radiator fin stacks
+  B(1.55,.1,.22,cuDark,-.72,.01,-.86),
+  B(1.55,.1,.22,cuDark,.92,.01,-.86)
+ ];
+ const hpSingle=[
+  B(.62,.025,.62,cu,-.95,.01,.67),
+  Y(.042,2.4,cu,.0,.02,-.48,Math.PI/2),
+  Y(.038,1.5,cu,-.5,.02,.15,Math.PI/2),
+  B(1.4,.1,.2,cuDark,.65,.01,-.86)
+ ];
+ const hpVapor=B(2.4,.035,1.05,cu,-.3,.015,.22);
+ const hpDualGroup=new THREE.Group();hpPipesDual.forEach(m=>hpDualGroup.add(m));
+ const hpSingleGroup=new THREE.Group();hpSingle.forEach(m=>hpSingleGroup.add(m));
+ hpSingleGroup.visible=false;hpVapor.visible=false;
+ const heatpipes=add('heatpipes',V(-.4,-.005,-.82),V(0,1.75,0),[hpDualGroup,hpSingleGroup,hpVapor]);
+ heatpipes.userData.dual=hpDualGroup;heatpipes.userData.single=hpSingleGroup;heatpipes.userData.vapor=hpVapor;
+
+ // 7. Dual Cooling Fans (top-center, matching assets/laptop-internals-v1.png)
+ function makeFan(xOff){
+  const fg=new THREE.Group();fg.position.set(xOff,0,0);
+  fg.add(Y(.58,.10,dk,0,0,0));
+  fg.add(B(1.18,.08,.36,dk,0,0,-.42)); // exhaust shroud
+  fg.add(Y(.50,.105,bk,0,.005,0));
+  const rotor=new THREE.Group();
+  for(let i=0;i<18;i++){
+   const a=i*Math.PI*2/18;
+   const blade=B(.24,.065,.028,dk,Math.cos(a)*.31,.015,Math.sin(a)*.31);
+   blade.rotation.y=-a+.32;rotor.add(blade)}
+  rotor.add(Y(.16,.09,gr,0,.02,0));
+  rotor.add(Y(.11,.095,M(0xe4e8ef,.2,.4),0,.022,0));
+  fg.add(rotor);rot.push(rotor);
+  return fg}
+ const fanL=makeFan(-.68),fanR=makeFan(.68);
+ const fan=add('fan',V(.05,-.015,-1.08),V(0,1.55,0),[fanL,fanR]);
+ fan.userData.fanL=fanL;
+
+ // 8. RAM (2x DDR5 SODIMM stacked at lower-left)
+ const ramMat=M(0xffffff,.25,.5,ramTex(8));
+ function makeStick(yOff){
+  const g=new THREE.Group();g.position.y=yOff;
+  g.add(B(1.26,.02,.46,ramMat));
+  g.add(B(1.1,.012,.04,gd,0,-.006,.22));
+  return g}
+ const s1=makeStick(0),s2=makeStick(.036);
+ const ram=add('ram',V(-1.65,-.048,1.05),V(0,1.25,0),[s1,s2]);
+ ram.userData.s2=s2;ram.userData.mat=ramMat;
+
+ // 9. M.2 2280 NVMe SSD (lower-left above RAM)
+ const ssdMat=M(0xffffff,.22,.48,ssdTex(512));
+ const ssd=add('ssd',V(-1.65,-.05,.42),V(0,1.2,0),[
+  B(1.24,.02,.32,ssdMat),
+  Y(.028,.03,gr,.59,.01,0) // retention screw
+ ]);
+ ssd.userData.mat=ssdMat;
+
+ // 10. 2.5" SATA HDD (top-right drive bay)
+ const hddMat=M(0xffffff,.22,.45,hddTex(1000));
+ const hdd=add('hdd',V(2.15,-.05,-.78),V(0,1.15,0),[
+  B(1.16,.10,1.50,gr),
+  B(1.14,.012,1.48,hddMat,0,.052,0)
+ ]);
+ hdd.userData.mat=hddMat;
+
+ // 11. Battery Pack (bottom-right, dynamic Wh label & size)
+ const batMat=M(0xffffff,.15,.65,batTex(70));
+ const batBody=B(2.92,.11,1.32,bk);
+ const batLabel=B(2.86,.008,1.26,batMat,0,.058,0);
+ const battery=add('battery',V(1.18,-.05,.92),V(0,.95,0),[
+  batBody,batLabel,B(.55,.04,.16,dk,-.95,.02,-.7)
+ ]);
+ battery.userData.mat=batMat;
+
+ // 12. Wi-Fi Card (mid-left M.2 2230 + antenna leads)
+ const wifiMat=M(0xffffff,.25,.45,wifiTex(WIFI[1]));
+ const wifi=add('wifi',V(-2.55,-.05,.02),V(0,1.3,0),[
+  B(.38,.02,.46,wifiMat),
+  Y(.02,.03,gr,0,.015,-.2),
+  B(.02,.01,.65,bk,-.08,.015,-.48),
+  B(.02,.01,.65,bk,.08,.015,-.48)
+ ]);
+ wifi.userData.mat=wifiMat;
+
+ // 13. Stereo Speakers (front-left & front-right)
+ add('speakers',V(0,-.06,0),V(0,.7,0),[
+  B(.78,.08,.28,dk,-2.25,0,1.72),Y(.11,.09,bk,-2.35,.01,1.72),Y(.07,.095,gr,-2.35,.01,1.72),
+  B(.78,.08,.28,dk,2.25,0,1.72),Y(.11,.09,bk,2.35,.01,1.72),Y(.07,.095,gr,2.35,.01,1.72)
+ ]);
+
+ // 14. Keyboard & Palm Rest (brushed dark graphite + backlit keys + numpad)
+ const keyTexDef=keycapTex('');
+ const keyMat=M(0xffffff,.2,.48,keyTexDef);
+ const keyLegends=['Esc','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','Del'];
+ const kbKids=[
+  B(6,.042,4,si,0,0,0),
+  B(5.48,.018,1.88,bk,0,.018,-.58) // dark keyboard tray
+ ];
+ for(let r=0;r<5;r++)for(let c=0;c<17;c++){
+  if(r===4&&c>=4&&c<=8){if(c!==6)continue}
+  const w=(r===4&&c===6)?1.42:.27;
+  const kx=-2.56+c*.315+(c>12?.12:0);
+  const kz=-1.32+r*.35;
+  const km=r===0&&c<keyLegends.length?M(0xffffff,.2,.48,keycapTex(keyLegends[c])):keyMat;
+  kbKids.push(B(w,.032,.29,km,kx,.026,kz))}
+ add('keyboard',V(0,.16,0),V(0,2.5,0),kbKids);
+
+ // 15. Precision Glass Trackpad (aligned under spacebar)
+ add('trackpad',V(-.67,.184,1.22),V(0,2.85,.35),[
+  B(1.78,.012,1.04,dkMetal),
+  B(1.72,.015,.98,glass,0,.002,0)
+ ]);
+
+ // 16. Display Panel & Pivoting Lid
+ const scrMat=new THREE.MeshBasicMaterial({map:screenTex(cfg.disp)});
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(5.68,3.48),scrMat);
+ scr.rotation.x=Math.PI/2;scr.position.set(0,-.0095,1.94);
+ const disp=add('display',V(0,.22,-1.97),V(0,3.3,-.9),[
+  B(6,.055,3.92,si,0,.028,1.96),
+  B(5.84,.012,3.72,bk,0,-.002,1.94),
+  scr,
+  Y(.062,1.15,dkMetal,-2.05,.02,0,Math.PI/2),
+  Y(.062,1.15,dkMetal,2.05,.02,0,Math.PI/2),
+  Y(.03,.015,dk,0,-.01,3.78) // webcam lens
+ ]);
+ disp.userData.scrMat=scrMat;
+
+ function swapTex(mat,tex){if(mat.map)mat.map.dispose();mat.map=tex;mat.needsUpdate=true}
+
+ function sync(c){
+  const perStick=c.ram>=16?c.ram/2:c.ram;
+  ram.userData.s2.visible=c.ram>=16;
+  swapTex(ram.userData.mat,ramTex(perStick));
+  swapTex(ssd.userData.mat,ssdTex(c.ssd));
+  hdd.visible=c.hdd>0;
+  if(c.hdd>0)swapTex(hdd.userData.mat,hddTex(c.hdd));
+  const bScale=.82+(c.bat-45)/54*.36;
+  battery.scale.set(c.bat>=99?1.18:1,bScale,1);
+  swapTex(battery.userData.mat,batTex(c.bat));
+  swapTex(wifi.userData.mat,wifiTex(WIFI[c.wifi]));
+  fan.userData.fanL.visible=c.cool>0;
+  heatpipes.userData.single.visible=c.cool===0;
+  heatpipes.userData.dual.visible=c.cool===1;
+  heatpipes.userData.vapor.visible=c.cool===2;
+  gpu.visible=/RTX|GTX|RX /.test(c.gpu);
+  swapTex(disp.userData.scrMat,screenTex(c.disp))}
+
+ sync(cfg);
+ return {root,C,rot,sync}}
 
 function stage(cv,ld){
  let r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){fail(ld,'The 3D view could not start. Turn on hardware acceleration or try another browser.');return null}
  r.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ r.outputEncoding=THREE.sRGBEncoding;
+ r.toneMapping=THREE.ACESFilmicToneMapping;
+ r.toneMappingExposure=1.18;
  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,100),L=build();
- sc.add(new THREE.HemisphereLight(0xdde8ff,0x20242c,.95));
- const a=new THREE.DirectionalLight(0xffffff,.85);a.position.set(4,8,5);sc.add(a);
- const b=new THREE.DirectionalLight(0x4da3ff,.7);b.position.set(-6,3,-5);sc.add(b);
- const g=new THREE.GridHelper(18,36,0x2c3d5c,0x1a2231);g.position.y=-.14;sc.add(g,L.root);
+ sc.add(new THREE.HemisphereLight(0xe6efff,0x252b36,1.1));
+ const a=new THREE.DirectionalLight(0xffffff,.95);a.position.set(4,9,6);sc.add(a);
+ const b=new THREE.DirectionalLight(0x55a8ff,.75);b.position.set(-6,4,-5);sc.add(b);
+ const c=new THREE.DirectionalLight(0xffe6cc,.45);c.position.set(0,3,7);sc.add(c);
+ const g=new THREE.GridHelper(18,36,0x2c3d5c,0x1a2231);g.position.y=-.18;sc.add(g,L.root);
  const o={r,sc,cam,L,on:true,ld,ready:false};
- const rs=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+ const rs=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?46:35;cam.updateProjectionMatrix()};
  new ResizeObserver(rs).observe(cv);rs();
  new IntersectionObserver(e=>{o.on=e[0].isIntersecting}).observe(cv);
  return o}
 function reveal3D(o){if(o.ready)return;o.ready=true;o.ld.classList.add('off');o.r.domElement.parentElement.classList.add('webgl-ready')}
-const place=(c,s)=>{c.position.set(Math.sin(s.ph)*Math.sin(s.th)*s.rd,.5+Math.cos(s.ph)*s.rd,Math.sin(s.ph)*Math.cos(s.th)*s.rd);c.lookAt(0,.5,0)};
+const place=(c,s,ty=1.45,tz=-.3)=>{
+ c.position.set(Math.sin(s.ph)*Math.sin(s.th)*s.rd,ty+Math.cos(s.ph)*s.rd,tz+Math.sin(s.ph)*Math.cos(s.th)*s.rd);
+ c.lookAt(0,ty,tz)};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 let H=null,T=null;
@@ -226,7 +611,7 @@ try{
  H=stage($('#hc'),$('#hl'));T=stage($('#sc'),$('#sl'));
 }catch(e){fail($('#hl'),'The 3D engine failed to load. Check your connection and reload.');fail($('#sl'),'The 3D engine failed to load. Check your connection and reload.')}
 
-const S={th:.6,ph:1.1,rd:10,tth:.6,tph:1.1,trd:10,sel:null,inn:true,e:0,et:0,lid:1.83,lidT:1.83,active:false};
+const S={th:.48,ph:1.05,rd:12.6,tth:.48,tph:1.05,trd:12.6,ty:1.45,tty:1.45,tz:-.3,ttz:-.3,sel:null,hov:null,inn:true,e:0,et:0,lid:1.83,lidT:1.83};
 let builds=[];
 try{builds=JSON.parse(localStorage.getItem('laptop-lab-builds')||'[]');if(!Array.isArray(builds))builds=[]}catch(e){builds=[]}
 function persistBuilds(){try{localStorage.setItem('laptop-lab-builds',JSON.stringify(builds.slice(0,12)))}catch(e){/* Saving remains available for this visit if storage is unavailable. */}}
@@ -240,7 +625,7 @@ function renderCfg(){
  $('#liveTag').innerHTML='<b>LIVE PLATFORM · ESTIMATED CONFIGURATION</b>'+cfg.cpu+' · '+cfg.gpu+' · '+cfg.ram+' GB DDR5';
  renderPlatform()}
 function renderPlatform(){
- $('#platform').innerHTML='<label for="cpuPick">Processor</label><select id="cpuPick">'+CPU.map(v=>`<option ${v===cfg.cpu?'selected':''}>${v}</option>`).join('')+'</select><label for="gpuPick">Graphics</label><select id="gpuPick">'+GPU.map(v=>`<option ${v===cfg.gpu?'selected':''}>${v}</option>`).join('')+'<small>Platform changes update the active configuration and the live studio readout. CPU and GPU packages are soldered beneath the cooling system.</small>'}
+ $('#platform').innerHTML='<label for="cpuPick">Processor</label><select id="cpuPick">'+CPU.map(v=>`<option ${v===cfg.cpu?'selected':''}>${v}</option>`).join('')+'</select><label for="gpuPick">Graphics</label><select id="gpuPick">'+GPU.map(v=>`<option ${v===cfg.gpu?'selected':''}>${v}</option>`).join('')+'</select><small>Platform changes update the active configuration and the live studio readout. CPU and GPU packages are soldered beneath the cooling system.</small>'}
 function renderCards(){
  const all=[...builds,...SAMPLES];
  $('#cards').innerHTML=all.map((b,i)=>`<div class="glass"><h3>${b.name}</h3><p class="mu">${b.cfg.ram} GB RAM · ${GB(b.cfg.ssd)} SSD${b.cfg.hdd?' + '+GB(b.cfg.hdd)+' HDD':''}<br>${b.cfg.gpu}</p><button data-load="${i}">Load in studio</button></div>`).join('')}
@@ -253,7 +638,7 @@ function panel(){
  let h=`<h3>${nm}</h3><span class="tag ${kind}">${KIND[kind]}</span><p class="spec">${sp()}</p><p class="mu">${tx}</p>`;
  if(kind==='rem'){
   const k=KEY[id],o=OPT[k],empty=id==='hdd'&&cfg.hdd===0;
- if(!u.removed&&!empty)h+='<button class="pri" data-a="rm">Remove for exchange</button><p class="mu" style="font-size:12px;margin-top:8px">This simulates disconnecting the part and opening its slot.</p>';
+  if(!u.removed&&!empty)h+='<button class="pri" data-a="rm">Remove for exchange</button><p class="mu" style="font-size:12px;margin-top:8px">This simulates disconnecting the part and opening its slot.</p>';
   else{
    h+='<div class="exchange-state">Slot open — choose a compatible replacement to install.</div><div class="opts">'+o.v.map(v=>{const b=block(k,v);return `<button data-a="ins" data-v="${v}" ${b?'disabled':''}>Install ${o.l(v)}${b?'<small>'+b+'</small>':''}${!b&&v===cfg[k]&&!empty?'<small style="color:var(--mu)">Original specification</small>':''}</button>`}).join('')+'</div>';
    if(!empty)h+='<button data-a="back">Cancel and reinstall original</button>'}}
@@ -261,49 +646,54 @@ function panel(){
 
 if(T){
  const C=T.L.C,cv=$('#sc'),bh=new THREE.BoxHelper(C.ram,0x4da3ff);bh.visible=false;T.sc.add(bh);
- const RV=new THREE.Vector3(0,1.3,.4);
- const activateLive=()=>{S.active=true;$('#studioVisual').classList.add('live')};
+ const RV=new THREE.Vector3(0,1.15,.35);
  const updateStudioVisual=()=>{const im=$('#studioVisual');im.src=S.et?'assets/laptop-exploded-v1.png':S.inn?'assets/laptop-internals-v1.png':'assets/laptop-exterior-v1.png';im.alt=S.et?'Photorealistic exploded laptop components':S.inn?'Photorealistic laptop internal hardware':'Photorealistic open Laptop Lab laptop'};
  const setInn=b=>{S.inn=b;$('#tView').textContent=b?'Exterior view':'Internal view';$('#tView').setAttribute('aria-pressed',b);updateStudioVisual()};
- const setExp=b=>{S.et=b?1:0;$('#tExp').textContent=b?'Assemble':'Exploded view';$('#tExp').setAttribute('aria-pressed',b);updateStudioVisual()};
+ const setExp=b=>{S.et=b?1:0;$('#tExp').textContent=b?'Assemble':'Exploded view';$('#tExp').setAttribute('aria-pressed',b);
+  if(b){S.trd=Math.max(S.trd,16.8);S.tty=2.85}else{if(S.trd>15.5)S.trd=12.6;S.tty=1.45}
+  updateStudioVisual()};
  const setLid=a=>{S.lidT=a;$('#lid').value=Math.round(a*180/Math.PI);$('#tLid').textContent=a>.2?'Close lid':'Open lid'};
- const goView=(t,p,r)=>{S.tth=S.th+Math.atan2(Math.sin(t-S.th),Math.cos(t-S.th));S.tph=p;S.trd=r};
+ const goView=(t,p,r,y=1.45,z=-.3)=>{S.tth=S.th+Math.atan2(Math.sin(t-S.th),Math.cos(t-S.th));S.tph=p;S.trd=S.et?Math.max(r,16.8):r;S.tty=S.et?2.85:y;S.ttz=z};
  function apply(){
-  C.ram.userData.s2.visible=cfg.ram>=16;
-  C.hdd.visible=cfg.hdd>0;
-  const sy=.7+(cfg.bat-45)/54*.6;C.battery.scale.y=sy;C.battery.userData.home.y=-.09+.06*sy;
+  T.L.sync(cfg);
   renderCfg();renderList();panel()}
  function select(id,list){
-  if(id)activateLive();
   S.sel=id;
   if(id&&list&&!S.e&&!S.et){
    const deck=id==='keyboard'||id==='trackpad',top=['display','chassis','ports'].includes(id);
    if(!deck&&!top&&!S.inn)setInn(true);
    if(deck&&S.inn)setInn(false)}
-  if(id)bh.setFromObject(C[id]);
+  if(id&&C[id]){bh.setFromObject(C[id]);bh.visible=true}else bh.visible=false;
   renderList();panel()}
  const rc=new THREE.Raycaster(),mv=new THREE.Vector2();
- function pick(e){
+ function hitAt(e){
   const b=cv.getBoundingClientRect();mv.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height*2-1));
   rc.setFromCamera(mv,T.cam);const ms=[];
-  Object.values(C).forEach(g=>g.traverseVisible(o=>{if(o.isMesh)ms.push(o)}));
-  const ph=T.L.photo.visible?rc.intersectObject(T.L.photo,false)[0]:null;
-  if(ph){const u=ph.uv.x,v=ph.uv.y;let id=null;
-   if(v>.60&&u<.38)id='ram';else if(v>.48&&v<.67&&u<.34)id='ssd';else if(u>.54&&v>.16&&v<.62)id='battery';else if(u>.72&&v>.56)id='hdd';else if(u<.18&&v>.42&&v<.62)id='wifi';else if(v>.64&&u>.28&&u<.62)id='mobo';else if(v>.55&&u>.22&&u<.54)id='cpu';else if(v>.72&&u>.28&&u<.72)id='fan';else id='chassis';select(id);return}
+  Object.values(C).forEach(g=>{if(g.visible)g.traverseVisible(o=>{if(o.isMesh)ms.push(o)})});
   const h=rc.intersectObjects(ms,false)[0];
-  if(h){let o=h.object;while(o&&!o.userData.id)o=o.parent;select(o.userData.id)}else select(null)}
+  if(!h)return null;
+  let o=h.object;while(o&&!o.userData.id)o=o.parent;
+  return o?o.userData.id:null}
+ function pick(e){select(hitAt(e))}
  let dn=null;
- cv.addEventListener('pointerdown',e=>{activateLive();dn={px:e.clientX,py:e.clientY,m:0};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
- cv.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.px,dy=e.clientY-dn.py;dn.px=e.clientX;dn.py=e.clientY;dn.m+=Math.abs(dx)+Math.abs(dy);S.tth-=dx*.008;S.tph=clamp(S.tph-dy*.006,.1,1.52)});
- cv.addEventListener('pointerup',e=>{cv.style.cursor='grab';if(dn&&dn.m<5)pick(e);dn=null});
- cv.addEventListener('wheel',e=>{activateLive();e.preventDefault();S.trd=clamp(S.trd*(1+e.deltaY*.001),4,16)},{passive:false});
- $('#zi').onclick=()=>{activateLive();S.trd=clamp(S.trd*.85,4,16)};$('#zo').onclick=()=>{activateLive();S.trd=clamp(S.trd*1.18,4,16)};
- const VW={f:[0,1.25,9],t:[0,.12,10],s:[-Math.PI/2,1.45,9.5],r:[Math.PI,1.3,9],x:[.6,1.1,10]};
- document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{activateLive();goView(...VW[b.dataset.v])});
- $('#tLid').onclick=()=>{activateLive();setLid(S.lidT>.2?0:1.83)};
- $('#lid').oninput=e=>{activateLive();setLid(e.target.value*Math.PI/180)};
- $('#tView').onclick=()=>{activateLive();setInn(!S.inn)};
- $('#tExp').onclick=()=>{activateLive();setExp(!S.et)};
+ cv.addEventListener('pointerdown',e=>{dn={px:e.clientX,py:e.clientY,m:0};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+ cv.addEventListener('pointermove',e=>{
+  if(dn){const dx=e.clientX-dn.px,dy=e.clientY-dn.py;dn.px=e.clientX;dn.py=e.clientY;dn.m+=Math.abs(dx)+Math.abs(dy);S.tth-=dx*.008;S.tph=clamp(S.tph-dy*.006,.08,1.52);return}
+  const id=hitAt(e);S.hov=id;
+  cv.style.cursor=id?'pointer':'grab';
+  const tag=$('#hoverTag');
+  if(id){tag.textContent=I[id][0]+' · '+KIND[I[id][1]];tag.classList.add('on')}
+  else if(S.sel){tag.textContent='Selected: '+I[S.sel][0];tag.classList.add('on')}
+  else{tag.textContent='Click any 3D part to inspect';tag.classList.remove('on')}});
+ cv.addEventListener('pointerup',e=>{cv.style.cursor=S.hov?'pointer':'grab';if(dn&&dn.m<5)pick(e);dn=null});
+ cv.addEventListener('wheel',e=>{e.preventDefault();S.trd=clamp(S.trd*(1+e.deltaY*.001),4,22)},{passive:false});
+ $('#zi').onclick=()=>{S.trd=clamp(S.trd*.85,4,22)};$('#zo').onclick=()=>{S.trd=clamp(S.trd*1.18,4,22)};
+ const VW={f:[0,1.22,12.2,1.45,-.3],t:[0,.08,11.6,.15,-.15],s:[-Math.PI/2,1.3,12.2,1.45,-.3],r:[Math.PI,1.25,12.2,1.45,-.3],x:[.48,1.05,12.6,1.45,-.3]};
+ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>goView(...VW[b.dataset.v]));
+ $('#tLid').onclick=()=>setLid(S.lidT>.2?0:1.83);
+ $('#lid').oninput=e=>setLid(e.target.value*Math.PI/180);
+ $('#tView').onclick=()=>setInn(!S.inn);
+ $('#tExp').onclick=()=>setExp(!S.et);
  $('#plist').onclick=e=>{const b=e.target.closest('[data-id]');if(b)select(b.dataset.id,true)};
  const oLabel=(id,v)=>OPT[KEY[id]].l(v);
  $('#panel').onclick=e=>{
@@ -315,27 +705,36 @@ if(T){
    if(was){u.rem=1;if(v===0)u.rem=0}u.remT=0;if(!g.visible&&v>0)g.visible=true;notify(v===0?'Bay left empty.':'Installed '+oLabel(id,v)+'.')}
   apply();bh.setFromObject(g)};
  $('#bSave').onclick=()=>{builds.unshift({name:'Saved build '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),cfg:{...cfg}});persistBuilds();renderCards();notify('Build saved. You can load it from Recent configurations.')};
- $('#platform').onchange=e=>{if(e.target.id==='cpuPick')cfg.cpu=e.target.value;if(e.target.id==='gpuPick')cfg.gpu=e.target.value;if(!dedicated()&&cfg.cool>0)cfg.cool=0;apply();select('cpu')};
- $('#bReset').onclick=()=>{cfg={...DEF};Object.values(C).forEach(g=>{g.userData.removed=false;g.userData.remT=0});apply();notify('Build reset to the default configuration.')};
+ $('#platform').onchange=e=>{
+  if(e.target.id==='cpuPick')cfg.cpu=e.target.value;
+  if(e.target.id==='gpuPick')cfg.gpu=e.target.value;
+  if(dedicated()&&cfg.cool===0){cfg.cool=1;notify('Upgraded cooling to dual fan for dedicated graphics.')}
+  else if(!dedicated()&&cfg.cool>0){cfg.cool=0}
+  apply();select(e.target.id==='gpuPick'?'gpu':'cpu')};
+ $('#bReset').onclick=()=>{cfg={...DEF};Object.values(C).forEach(g=>{g.userData.removed=false;g.userData.remT=0});apply();select(null);notify('Build reset to the default configuration.')};
  $('#cards').onclick=e=>{const b=e.target.closest('[data-load]');if(!b)return;
   cfg={...[...builds,...SAMPLES][b.dataset.load].cfg};Object.values(C).forEach(g=>{g.userData.removed=false;g.userData.remT=0});apply();notify('Configuration loaded into the studio.');
   $('#studio').scrollIntoView({behavior:'smooth'})};
  const go=()=>$('#studio').scrollIntoView();
- $('#bStart').onclick=()=>{go();setExp(false);select('ram',true)};
+ $('#bStart').onclick=()=>{go();setExp(false);setInn(true);select('ram',true)};
  $('#bExp').onclick=()=>{go();setInn(true);setExp(true)};
  setInn(true);setLid(1.83);apply();
  T.step=()=>{
-  S.th+=(S.tth-S.th)*.12;S.ph+=(S.tph-S.ph)*.12;S.rd+=(S.trd-S.rd)*.12;place(T.cam,S);
+  S.th+=(S.tth-S.th)*.12;S.ph+=(S.tph-S.ph)*.12;S.rd+=(S.trd-S.rd)*.12;
+  S.ty+=(S.tty-S.ty)*.1;S.tz+=(S.ttz-S.tz)*.1;
+  place(T.cam,S,S.ty,S.tz);
   S.e+=(S.et-S.e)*.08;S.lid+=(S.lidT-S.lid)*.1;
   Object.values(C).forEach(g=>{const u=g.userData;u.rem+=(u.remT-u.rem)*.12;
    g.position.set(u.home.x+u.ex.x*S.e+RV.x*u.rem,u.home.y+u.ex.y*S.e+RV.y*u.rem,u.home.z+u.ex.z*S.e+RV.z*u.rem)});
   C.display.rotation.x=-S.lid;
-  T.L.root.visible=false;T.L.photo.visible=false;
-  const photoMode=S.inn&&!S.e&&!S.active;
-  T.L.photo.visible=photoMode;
-  ['ports','mobo','cpu','gpu','ram','ssd','hdd','battery','wifi','fan','heatpipes','speakers'].forEach(id=>C[id].visible=!photoMode&&(id!=='hdd'||cfg.hdd>0));
-  C.keyboard.visible=C.trackpad.visible=!S.inn;
-  bh.visible=false}}
+  T.L.root.visible=true;
+  const showDeck=!S.inn||S.e>.05;
+  C.keyboard.visible=showDeck;
+  C.trackpad.visible=showDeck;
+  C.gpu.visible=dedicated();
+  C.hdd.visible=cfg.hdd>0;
+  if(S.sel&&C[S.sel]&&C[S.sel].visible){bh.update();bh.visible=true}
+  else bh.visible=false}}
 else{$('#panel').textContent='The 3D studio is unavailable in this browser.'}
 renderCards();
 
@@ -343,9 +742,9 @@ let hl=still?1.83:0;
 (function loop(t){
  requestAnimationFrame(loop);
  if(H&&H.on){hl+=((t>500||still?1.83:0)-hl)*.04;H.L.C.display.rotation.x=-hl;
-  H.L.root.rotation.y=still?-.3:Math.sin(t/2800)*.5-.3;H.L.rot.forEach(r=>r.rotation.y+=.05);
-  place(H.cam,{th:.35,ph:1.1,rd:11.5});H.r.render(H.sc,H.cam);reveal3D(H)}
- if(T&&T.on){T.step();T.L.rot.forEach(r=>r.rotation.y+=.05);T.r.render(T.sc,T.cam);reveal3D(T)}
+  H.L.root.rotation.y=still?-.25:Math.sin(t/2800)*.32-.25;H.L.rot.forEach(r=>r.rotation.y+=.06);
+  place(H.cam,{th:.35,ph:1.12,rd:13.8},1.6,-.35);H.r.render(H.sc,H.cam);reveal3D(H)}
+ if(T&&T.on){T.step();T.L.rot.forEach(r=>r.rotation.y+=.06);T.r.render(T.sc,T.cam);reveal3D(T)}
 })(0);
 })();
 </script>
